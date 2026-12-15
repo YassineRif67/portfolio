@@ -1,92 +1,83 @@
-"""Remplit la base avec le contenu du portfolio : À PERSONNALISER.
-
-Les données ci-dessous sont celles d'une personne FICTIVE, Camille Martin.
-Remplacez-les par les vôtres (votre CV, vos vrais projets), puis :
-
-    flask --app app init-db       # recrée des tables vides
-    python remplir.py             # les remplit
-
-Ce script efface le contenu des tables avant de les remplir : vous pouvez
-le relancer autant de fois que vous voulez. Il n'efface PAS le compte
-administrateur.
-
-Fichier fourni, mais c'est VOTRE contenu : modifiez-le librement.
-"""
+"""Remplit la base avec le contenu du portfolio."""
 import sqlite3
 
 from config import Config
 
 PROFIL = {
-    "nom": "Camille Martin",
-    "titre": "Étudiante ingénieure — développement logiciel",
-    "bio": "Je termine ma deuxième année d'école d'ingénieurs. J'aime les "
-           "programmes simples qui rendent service, et je cherche un stage "
-           "de quatre mois en développement Python à partir de juin.",
-    "email": "camille.martin@exemple.fr",
+    "nom": "Yassine Oualkadi",
+    "titre": "Apprenti ingénieur - INSA Strasbourg",
+    "bio": "Je débute en développement web et j'ai conçu ce portfolio comme un support pour présenter mon premier projet de cours en Python ",
+    "email": "yassine.oualkadi@insa-strasbourg.fr",
     "ville": "Strasbourg",
-    "github": "https://github.com/exemple",
-    "linkedin": None,
-}
+    "github": "https://github.com/YassineRif67",
+    "linkedin": "https://www.linkedin.com/in/yassine-oualkadi-592a673a6",}
 
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
-    ("pro", "Stage d'été — assistante informatique", "Mairie de Sélestat",
-     "Sélestat", "2025-07", "2025-08",
-     "Inventaire du parc informatique, script Python de suivi des prêts de matériel."),
-    ("pro", "Animatrice de colonie de vacances", "Ligue de l'enseignement",
-     "Vosges", "2024-07", "2024-08", "Encadrement d'enfants de 8 à 12 ans."),
-    ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
-     "2024-09", None, "Cours de programmation Python, C et C++."),
-    ("formation", "Baccalauréat général", "Lycée Kléber", "Strasbourg",
-     "2021-09", "2024-06", "Spécialités mathématiques et NSI, mention bien."),
+    ("pro", "Apprenti chargé d'études", "Eiffage Construction",
+     "Strasbourg", "2026-09", None,
+     "Études techniques, analyse de plans, chiffrage et suivi de dossiers en construction."),
+    ("pro", "Responsable Technique de Site (RTS)", "Eurométropole",
+     "Strasbourg", "2025-07", "2025-08",
+     "Sécurisation des sites et contrôle des accès, coordination des interventions "
+     "et suivi des opérations sur site, application des consignes de sécurité."),
+    ("pro", "Stage secteur informatique", "Campus Esplanade",
+     "Strasbourg", "2022-06", "2022-07",
+     "Maintenance et gestion du parc informatique à l'échelle du campus, déploiement "
+     "et configuration d'équipements, résolution de dysfonctionnements."),
+    ("pro", "Stage découverte en architecture", "Iconcept Architecture",
+     "Strasbourg", "2020-06", "2020-06",
+     "Visites de chantiers, observation du suivi de projets et coordination entre intervenants."),
+    ("pro", "Bénévole — Actions solidaires", "Association ACDR / Restos du Cœur",
+     "Strasbourg", "2019-09", None,
+     "Récolte et distribution de dons et denrées alimentaires, organisation d'événements "
+     "caritatifs, gestion des équipes, des fonds et des stocks."),
+    ("formation", "Cycle ingénieur (FIP — alternance)", "INSA Strasbourg", "Strasbourg",
+     "2026-09", None, "Formation d'ingénieur par alternance : Genie thermique, energetique et environement."),
+    ("formation", "Classe préparatoire PSI", "Lycée Louis de Cormontaigne", "Metz",
+     "2025-09", "2026-06", "Physique et Sciences de l'Ingénieur (2e année de classe préparatoire)."),
+    ("formation", "Classe préparatoire PCSI", "Lycée Fabert", "Metz",
+     "2024-09", "2025-06", "Physique, Chimie et Sciences de l'Ingénieur (1re année de classe préparatoire)."),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
 COMPETENCES = [
-    ("Python", "Langages", 4), ("C", "Langages", 3), ("SQL", "Langages", 2),
-    ("Git", "Outils", 3), ("Flask", "Outils", 3), ("Linux", "Outils", 2),
-    ("Anglais", "Langues", 4), ("Allemand", "Langues", 2),
+    ("Python (bases)", "Informatique (cours)", 3),
+    ("SQL / SQLite (bases)", "Informatique (cours)", 2),
+    ("Flask / HTML", "Informatique (cours)", 1),
+    ("Lecture de plans", "Construction", 3),
+    ("Pack Office / Excel", "Outils", 4),
+    ("Anglais", "Langues", 3),
+    ("Tmazight (Rif) - Berber", "Langues", 4),
 ]
 
 # (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
 PROJETS = [
     ("Mon portfolio", "mon-portfolio",
-     "Ce site : un portfolio écrit en Python avec Flask et SQLite.",
-     "Le site que vous lisez. Le serveur est écrit en Python avec Flask ; "
-     "les données sont rangées dans une base SQLite.\n\n"
-     "Il comporte un blog, un formulaire de contact, un espace "
-     "d'administration protégé par mot de passe et une API JSON.",
-     "Python, Flask, SQLite, HTML", "https://github.com/exemple/portfolio", None, "2026-12"),
-    ("Gestion d'une bibliothèque", "gestion-bibliotheque",
-     "Un programme en console pour gérer les prêts de livres d'une association.",
-     "Les livres et les adhérents sont enregistrés dans des fichiers CSV.\n\n"
-     "Le programme signale les retards et produit des statistiques.",
-     "Python, CSV", None, None, "2026-03"),
-    ("Analyse des ventes d'une boulangerie", "ventes-boulangerie",
-     "Tableaux et graphiques des ventes sur un an, avec Pandas et Matplotlib.",
-     "Projet du module Python : nettoyage des données, ventes par jour de la "
-     "semaine et par saison, prévision simple.",
-     "Python, Pandas, Matplotlib", None, None, "2026-05"),
-    ("Jeu du serpent", "jeu-serpent",
-     "Le moteur d'un jeu du serpent en C, avec une interface graphique raylib.",
-     "Projet du module C : grille allouée dynamiquement, scores sauvegardés "
-     "dans un fichier.",
-     "C, raylib", None, None, "2025-12"),
+     "Ce site : un premier portfolio dynamique réalisé en cours avec Python, Flask et SQLite.",
+     "Premier projet web complet réalisé dans le cadre du cours d'informatique.\n\n"
+     "Le serveur est écrit en Python avec Flask et s'appuie sur une base de données "
+     "SQLite. Il regroupe mon parcours, mes travaux de cours, un blog, un formulaire "
+     "de contact sécurisé, un espace d'administration protégé et une API JSON.",
+     "Python, Flask, SQLite, HTML", "https://github.com/YassineRif67/portfolio", None, "2026-12"),
+    ("Exercices et scripts en Python", "scripts-python",
+     "Découverte de Python en cours : fonctions, listes, dictionnaires et fichiers.",
+     "Mise en pratique des notions vues en cours d'informatique : structuration "
+     "d'un programme en fonctions, manipulation de données et tests automatisés.",
+     "Python, SQL", None, None, "2026-10"),
 ]
 
 # (titre, slug, contenu, publie, cree_le)
 ARTICLES = [
-    ("Pourquoi un portfolio ?", "pourquoi-un-portfolio",
-     "Un CV tient sur une page. Un portfolio montre ce que l'on sait faire.\n\n"
-     "Dans cet article, j'explique comment j'ai conçu ce site, et pourquoi "
-     "j'ai choisi d'écrire moi-même le serveur plutôt que d'utiliser un "
-     "générateur de site tout prêt.", 1, "2026-10-20 18:30"),
-    ("Ce que j'ai appris sur SQL", "appris-sur-sql",
-     "SELECT, INSERT, UPDATE, DELETE : quatre mots suffisent pour commencer.\n\n"
-     "Le plus important : ne jamais coller une valeur dans une requête, "
-     "toujours utiliser des paramètres.", 1, "2026-10-27 09:15"),
-    ("Brouillon : mon stage", "brouillon-stage",
-     "Article pas encore terminé.", 0, "2026-11-02 10:00"),
+    ("Mon premier site web avec Flask", "premier-site-web-flask",
+     "En débutant en développement web, ce projet m'a permis de comprendre "
+     "comment une URL appelle une fonction Python et lit des données dans SQLite "
+     "pour afficher mon parcours et mes premiers travaux.", 1, "2026-12-05 17:30"),
+    ("Ce que j'ai retenu sur SQL et la sécurité", "appris-sur-sql-et-securite",
+     "Deux règles essentielles retenues en cours : utiliser des requêtes SQL "
+     "paramétrées contre les injections SQL, et hacher les mots de passe.", 1, "2026-12-12 14:15"),
+    ("Brouillon : mon alternance chez Eiffage Construction", "brouillon-alternance-eiffage",
+     "Brouillon sur mon poste de chargé d'études en alternance à Strasbourg.", 0, "2026-12-14 10:00"),
 ]
 
 
